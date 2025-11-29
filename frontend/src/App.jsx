@@ -19,6 +19,7 @@ function App() {
   const [uploadedFilename, setUploadedFilename] = useState(null);
   const [isApiKeyConfigured, setIsApiKeyConfigured] = useState(true); // Default true to avoid flash, check on mount
   const [isCheckingKey, setIsCheckingKey] = useState(true);
+  const [isGeneratingPackage, setIsGeneratingPackage] = useState(false);
 
   useEffect(() => {
     checkApiKey();
@@ -76,6 +77,7 @@ function App() {
   };
 
   const handleGeneratePackage = async (violation) => {
+    setIsGeneratingPackage(true);
     const formData = new FormData();
     formData.append('video_filename', uploadedFilename);
     formData.append('violation_data', JSON.stringify(violation));
@@ -92,9 +94,15 @@ function App() {
       link.setAttribute('download', `evidence_package_${Date.now()}.zip`);
       document.body.appendChild(link);
       link.click();
+
+      // Cleanup
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(link);
     } catch (err) {
       console.error(err);
       alert('懶人包產生失敗，請確認後端 FFmpeg 是否正常');
+    } finally {
+      setIsGeneratingPackage(false);
     }
   };
 
@@ -233,6 +241,7 @@ function App() {
               videoUrl={videoUrl}
               violations={violations}
               onGeneratePackage={handleGeneratePackage}
+              isGeneratingPackage={isGeneratingPackage}
             />
           )}
         </AnimatePresence>

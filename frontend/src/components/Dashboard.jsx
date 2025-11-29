@@ -1,8 +1,8 @@
 import React, { useState, useRef } from 'react';
-import { Play, Pause, AlertTriangle, Download, FileText, Camera, MapPin, DollarSign, Clock, ChevronRight, MousePointerClick } from 'lucide-react';
+import { Play, Pause, AlertTriangle, Download, FileText, Camera, MapPin, DollarSign, Clock, ChevronRight, MousePointerClick, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export function Dashboard({ videoFile, videoUrl, violations, onGeneratePackage }) {
+export function Dashboard({ videoFile, videoUrl, violations, onGeneratePackage, isGeneratingPackage }) {
     const videoRef = useRef(null);
     const [isPlaying, setIsPlaying] = useState(false);
     const [currentTime, setCurrentTime] = useState(0);
@@ -111,10 +111,20 @@ export function Dashboard({ videoFile, videoUrl, violations, onGeneratePackage }
                                 </h3>
                                 <button
                                     onClick={() => onGeneratePackage(selectedViolation)}
-                                    className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white px-6 py-3 rounded-xl flex items-center gap-2 font-bold shadow-lg shadow-cyan-900/20 transition-all transform hover:scale-105 active:scale-95"
+                                    disabled={isGeneratingPackage}
+                                    className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white px-6 py-3 rounded-xl flex items-center gap-2 font-bold shadow-lg shadow-cyan-900/20 transition-all transform hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
                                 >
-                                    <Download size={20} />
-                                    下載檢舉懶人包
+                                    {isGeneratingPackage ? (
+                                        <>
+                                            <Loader2 size={20} className="animate-spin" />
+                                            打包中...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Download size={20} />
+                                            下載檢舉懶人包
+                                        </>
+                                    )}
                                 </button>
                             </div>
 
@@ -197,8 +207,8 @@ export function Dashboard({ videoFile, videoUrl, violations, onGeneratePackage }
                                 jumpToTime(v.start_time);
                             }}
                             className={`group p-5 rounded-xl border-2 cursor-pointer transition-all duration-200 relative overflow-hidden ${selectedViolation === v
-                                    ? 'bg-cyan-900/20 border-cyan-500 shadow-[0_0_20px_rgba(6,182,212,0.2)]'
-                                    : 'bg-slate-800/40 border-slate-700 hover:bg-slate-800 hover:border-slate-500 hover:shadow-lg'
+                                ? 'bg-cyan-900/20 border-cyan-500 shadow-[0_0_20px_rgba(6,182,212,0.2)]'
+                                : 'bg-slate-800/40 border-slate-700 hover:bg-slate-800 hover:border-slate-500 hover:shadow-lg'
                                 }`}
                         >
                             <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${selectedViolation === v ? 'bg-cyan-500' : 'bg-transparent group-hover:bg-slate-500'} transition-colors`} />
